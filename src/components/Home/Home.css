@@ -17,14 +17,15 @@
 
 .home_grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(170px, 100%), 1fr));
   gap: 26px 20px;
 }
 
+/* Small screens: one card per row */
 @media (max-width: 520px) {
   .home_grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 18px 12px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
   }
 }
 

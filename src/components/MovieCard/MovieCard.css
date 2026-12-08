@@ -2,6 +2,7 @@
   display: flex;
   flex-direction: column;
   width: 100%;
+  min-width: 0; /* let long titles truncate instead of widening the grid */
   padding: 0;
   background: none;
   border: none;
@@ -123,6 +124,16 @@
   margin-top: 2px;
   font-size: 13px;
   color: var(--text-muted);
+}
+
+@media (max-width: 520px) {
+  .movie_title {
+    font-size: 18px;
+  }
+
+  .movie_year {
+    font-size: 14px;
+  }
 }
 
 @media (hover: none) {
