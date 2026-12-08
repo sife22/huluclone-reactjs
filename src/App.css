@@ -1,3 +1,8 @@
 .app {
-  background-image: linear-gradient(to right, #051421, #042727);
+  min-height: 100vh;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(28, 231, 131, 0.12), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(4, 39, 39, 0.9), transparent 70%),
+    var(--bg);
+  color: var(--text);
 }
