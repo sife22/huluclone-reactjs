@@ -1,60 +1,68 @@
 import React, { useState } from "react";
 import "./Navbar.css";
-import requests from "../../api";
+import { categories } from "../../api";
 
-function Navbar({ setSelectedOption }) {
+function Navbar({ activeCategory, onSelectCategory, onSearch }) {
   const [movieName, setMovieName] = useState("");
 
   const findMovie = (e) => {
     e.preventDefault();
-    setSelectedOption(requests.fetchMovieName + movieName);
+    const query = movieName.trim();
+    if (!query) return;
+    onSearch(query);
     setMovieName("");
   };
+
   return (
-    <div className="navbar">
+    <header className="navbar">
       <div className="navbar_top">
-        <img
+        <button
+          type="button"
           className="hulu_logo"
-          src="https://suplari.com/wp-content/uploads/2019/09/hulu-logo-white.png"
-          alt=""
-        />
-        <form action="">
+          onClick={() => onSelectCategory("trending")}
+          aria-label="Home"
+        >
+          hulu
+        </button>
+        <form className="search" onSubmit={findMovie} role="search">
+          <svg
+            className="search_icon"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              d="M10.5 3a7.5 7.5 0 0 1 5.96 12.06l4.24 4.24-1.4 1.4-4.24-4.24A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"
+              fill="currentColor"
+            />
+          </svg>
           <input
             className="search_input"
             type="text"
-            placeholder="Enter movie name..."
+            placeholder="Search movies..."
+            aria-label="Search movies"
             onChange={(e) => setMovieName(e.target.value)}
             value={movieName}
           />
-          <button className="search_button" onClick={findMovie}>
+          <button className="search_button" type="submit">
             Search
           </button>
         </form>
       </div>
-      <div className="navbar_bottom">
-        <h2 onClick={() => setSelectedOption(requests.fetchTrending)}>
-          Trending
-        </h2>
-        <h2 onClick={() => setSelectedOption(requests.fetchPopular)}>
-          Popular
-        </h2>
-        <h2 onClick={() => setSelectedOption(requests.fetchActionMovies)}>
-          Action
-        </h2>
-        <h2 onClick={() => setSelectedOption(requests.fetchComedyMovie)}>
-          Comedy
-        </h2>
-        <h2 onClick={() => setSelectedOption(requests.fetchWesternMovies)}>
-          Western
-        </h2>
-        <h2 onClick={() => setSelectedOption(requests.fetchDocumentaryMovies)}>
-          Documentary
-        </h2>
-        <h2 onClick={() => setSelectedOption(requests.fetchDramaMovies)}>
-          Drama
-        </h2>
-      </div>
-    </div>
+      <nav className="navbar_bottom">
+        {categories.map((category) => (
+          <button
+            type="button"
+            key={category.key}
+            className={`category ${
+              activeCategory === category.key ? "category--active" : ""
+            }`}
+            onClick={() => onSelectCategory(category.key)}
+          >
+            {category.label}
+          </button>
+        ))}
+      </nav>
+    </header>
   );
 }
 
