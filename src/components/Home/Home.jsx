@@ -1,29 +1,64 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import MovieCard from "../MovieCard/MovieCard";
-import { useState } from "react";
 import "./Home.css";
-import { useEffect } from "react";
 import axios from "../../axios";
 
-function Home({ selectedOption }) {
+function Home({ requestUrl, heading, onSelectMovie }) {
   const [movies, setMovies] = useState([]);
+  const [status, setStatus] = useState("loading");
 
   useEffect(() => {
-    async function fetchData() {
-      const request = await axios.get(selectedOption);
-      console.log(request.data.results);
-      setMovies(request.data.results);
-      return request;
-    }
-    fetchData();
-  }, [selectedOption]);
+    let cancelled = false;
+    setStatus("loading");
+
+    axios
+      .get(requestUrl)
+      .then((response) => {
+        if (cancelled) return;
+        // Ignore people returned by the "trending/all" endpoint.
+        const results = response.data.results.filter(
+          (item) => item.media_type !== "person"
+        );
+        setMovies(results);
+        setStatus("ready");
+      })
+      .catch(() => {
+        if (!cancelled) setStatus("error");
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [requestUrl]);
 
   return (
-    <div className="home">
-      {movies.map((movie) => (
-        <MovieCard movie={movie} key={movie.id} />
-      ))}
-    </div>
+    <main className="home">
+      <h1 className="home_heading">{heading}</h1>
+
+      {status === "error" && (
+        <p className="home_message">
+          Couldn't load movies. Check your API key and connection.
+        </p>
+      )}
+
+      {status === "ready" && movies.length === 0 && (
+        <p className="home_message">No movies found.</p>
+      )}
+
+      <div className="home_grid">
+        {status === "loading"
+          ? Array.from({ length: 12 }, (_, i) => (
+              <div className="skeleton" key={i} />
+            ))
+          : movies.map((movie) => (
+              <MovieCard
+                movie={movie}
+                key={movie.id}
+                onClick={() => onSelectMovie(movie)}
+              />
+            ))}
+      </div>
+    </main>
   );
 }
 
