@@ -2,14 +2,25 @@ import React, { useEffect, useState } from "react";
 import MovieCard from "../MovieCard/MovieCard";
 import "./Home.css";
 import axios from "../../axios";
+import { favoriteKey } from "../../useFavorites";
 
-function Home({ requestUrl, heading, onSelectMovie }) {
-  const [movies, setMovies] = useState([]);
-  const [status, setStatus] = useState("loading");
+// Shows `movies` when given (favorites), otherwise fetches `requestUrl`.
+function Home({
+  requestUrl,
+  movies: providedMovies,
+  emptyMessage,
+  heading,
+  onSelectMovie,
+  isFavorite,
+  onToggleFavorite,
+}) {
+  const [fetchedMovies, setFetchedMovies] = useState([]);
+  const [fetchStatus, setFetchStatus] = useState("loading");
 
   useEffect(() => {
+    if (!requestUrl) return;
     let cancelled = false;
-    setStatus("loading");
+    setFetchStatus("loading");
 
     axios
       .get(requestUrl)
@@ -19,17 +30,20 @@ function Home({ requestUrl, heading, onSelectMovie }) {
         const results = response.data.results.filter(
           (item) => item.media_type !== "person"
         );
-        setMovies(results);
-        setStatus("ready");
+        setFetchedMovies(results);
+        setFetchStatus("ready");
       })
       .catch(() => {
-        if (!cancelled) setStatus("error");
+        if (!cancelled) setFetchStatus("error");
       });
 
     return () => {
       cancelled = true;
     };
   }, [requestUrl]);
+
+  const movies = providedMovies || fetchedMovies;
+  const status = providedMovies ? "ready" : fetchStatus;
 
   return (
     <main className="home">
@@ -42,7 +56,7 @@ function Home({ requestUrl, heading, onSelectMovie }) {
       )}
 
       {status === "ready" && movies.length === 0 && (
-        <p className="home_message">No movies found.</p>
+        <p className="home_message">{emptyMessage}</p>
       )}
 
       <div className="home_grid">
@@ -53,8 +67,10 @@ function Home({ requestUrl, heading, onSelectMovie }) {
           : movies.map((movie) => (
               <MovieCard
                 movie={movie}
-                key={movie.id}
+                key={favoriteKey(movie)}
                 onClick={() => onSelectMovie(movie)}
+                isFavorite={isFavorite(movie)}
+                onToggleFavorite={() => onToggleFavorite(movie)}
               />
             ))}
       </div>

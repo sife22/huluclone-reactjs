@@ -145,3 +145,24 @@
 .category--active::after {
   transform: scaleX(1);
 }
+
+.category--favorites {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.category--favorites > span[aria-hidden] {
+  color: #ffd166;
+}
+
+.category_count {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 209, 102, 0.18);
+  color: #ffd166;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}

@@ -1,14 +1,27 @@
 .movie_card {
+  position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
   min-width: 0; /* let long titles truncate instead of widening the grid */
+  color: var(--text);
+  text-align: left;
+}
+
+/* Transparent button covering the whole card: opens the details modal */
+.movie_open {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   padding: 0;
   background: none;
   border: none;
-  color: var(--text);
-  text-align: left;
+  border-radius: var(--radius);
   cursor: pointer;
+}
+
+.movie_open:focus-visible {
+  outline: none;
 }
 
 .movie_poster {
@@ -19,6 +32,9 @@
   background: var(--surface);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
   transition: transform 0.35s ease, box-shadow 0.35s ease;
+  /* Sits above .movie_open so the star is clickable; other clicks pass through */
+  z-index: 2;
+  pointer-events: none;
 }
 
 .movie_poster img {
@@ -40,7 +56,7 @@
 }
 
 .movie_card:hover .movie_poster,
-.movie_card:focus-visible .movie_poster {
+.movie_open:focus-visible + .movie_poster {
   transform: translateY(-6px);
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55),
     0 0 0 2px rgba(28, 231, 131, 0.7);
@@ -48,10 +64,6 @@
 
 .movie_card:hover .movie_poster img {
   transform: scale(1.06);
-}
-
-.movie_card:focus-visible {
-  outline: none;
 }
 
 .movie_rating {
@@ -86,7 +98,7 @@
 }
 
 .movie_card:hover .movie_overlay,
-.movie_card:focus-visible .movie_overlay {
+.movie_card:focus-within .movie_overlay {
   opacity: 1;
 }
 
@@ -100,14 +112,70 @@
   overflow: hidden;
 }
 
+.movie_actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .movie_more {
-  align-self: flex-start;
   padding: 6px 12px;
   border-radius: 999px;
   background: var(--accent);
   color: #062113;
   font-size: 12px;
   font-weight: 600;
+  line-height: 18px;
+}
+
+.movie_fav {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.movie_fav svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.movie_fav:hover {
+  transform: scale(1.1);
+  border-color: #ffd166;
+  color: #ffd166;
+}
+
+.movie_fav:active {
+  transform: scale(0.92);
+}
+
+.movie_fav:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.movie_card--favorite .movie_fav {
+  border-color: #ffd166;
+  background: rgba(255, 209, 102, 0.18);
+  color: #ffd166;
+}
+
+.movie_card--favorite .movie_fav svg {
+  fill: currentColor;
 }
 
 .movie_title {
@@ -136,8 +204,30 @@
   }
 }
 
+/* Touch screens have no hover: keep only the star, in the bottom corner */
 @media (hover: none) {
   .movie_overlay {
+    opacity: 1;
+    padding: 10px;
+    background: none;
+  }
+
+  .movie_overview,
+  .movie_more {
     display: none;
+  }
+
+  .movie_actions {
+    justify-content: flex-end;
+  }
+
+  .movie_fav {
+    width: 38px;
+    height: 38px;
+  }
+
+  .movie_fav svg {
+    width: 20px;
+    height: 20px;
   }
 }

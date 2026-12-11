@@ -2,7 +2,12 @@ import React, { useState } from "react";
 import "./Navbar.css";
 import { categories } from "../../api";
 
-function Navbar({ activeCategory, onSelectCategory, onSearch }) {
+function Navbar({
+  activeCategory,
+  favoritesCount,
+  onSelectCategory,
+  onSearch,
+}) {
   const [movieName, setMovieName] = useState("");
 
   const findMovie = (e) => {
@@ -49,6 +54,18 @@ function Navbar({ activeCategory, onSelectCategory, onSearch }) {
         </form>
       </div>
       <nav className="navbar_bottom">
+        <button
+          type="button"
+          className={`category category--favorites ${
+            activeCategory === "favorites" ? "category--active" : ""
+          }`}
+          onClick={() => onSelectCategory("favorites")}
+        >
+          <span aria-hidden="true">★</span> Favorites
+          {favoritesCount > 0 && (
+            <span className="category_count">{favoritesCount}</span>
+          )}
+        </button>
         {categories.map((category) => (
           <button
             type="button"
